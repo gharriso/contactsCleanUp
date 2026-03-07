@@ -56,7 +56,7 @@ struct BulkArchiveView: View {
                 Button("Archive", role: .destructive) { Task { await archiveSelected() } }
                 Button("Cancel", role: .cancel) {}
             } message: {
-                Text("Selected contacts will be saved as .vcf files in iCloud and removed from your Contacts.")
+                Text("Selected contacts will be saved as .vcf files in iCloud. They will NOT be removed from your Contacts.")
             }
             .overlay {
                 if isArchiving {
@@ -109,7 +109,6 @@ struct BulkArchiveView: View {
 
         do {
             let urls = try VCFExporter.export(toArchive, to: iCloudDir)
-            try await store.deleteContacts(toArchive)
             selectedIDs.removeAll()
             archiveResult = ArchiveResult(savedURLs: urls, error: nil)
         } catch {

@@ -144,7 +144,7 @@ struct MergeDetailView: View {
                     Button("Cancel") { dismiss() }
                 }
                 ToolbarItem(placement: .topBarTrailing) {
-                    Button("Merge") {
+                    Button("Create Merged") {
                         Task { await performMerge() }
                     }
                     .disabled(proposal == nil || isMerging)
@@ -173,6 +173,12 @@ struct MergeDetailView: View {
     @ViewBuilder
     private func mergeForm(proposal: Binding<MergeProposal>) -> some View {
         Form {
+            Section {
+                Text("A new contact named \"\(contacts[0].fullName) (merged)\" will be created with the fields you select below. The original contacts are left untouched — use Bulk Archive to remove them later.")
+                    .font(.caption)
+                    .foregroundStyle(.secondary)
+            }
+
             Section("Contacts Being Merged") {
                 ForEach(contacts, id: \.identifier) { contact in
                     HStack {
@@ -262,11 +268,18 @@ struct MergeDetailView: View {
         p.merged.postalAddresses = p.postalAddresses.filter(\.keep).map(\.value)
         p.merged.urlAddresses = p.urlAddresses.filter(\.keep).map(\.value)
 
+        // Suffix the name so the merged contact is easy to spot and review
+        if !p.merged.familyName.isEmpty {
+            p.merged.familyName += " (merged)"
+        } else if !p.merged.givenName.isEmpty {
+            p.merged.givenName += " (merged)"
+        } else {
+            p.merged.organizationName += " (merged)"
+        }
+
         do {
-            // Save the merged contact
+            // Save the merged contact — originals are left intact for manual review/deletion
             try await store.saveContact(p.merged)
-            // Delete the originals
-            try await store.deleteContacts(p.sources)
             dismiss()
             onComplete()
         } catch {
