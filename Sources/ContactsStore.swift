@@ -1,5 +1,4 @@
 import Contacts
-import ContactsUI
 import SwiftUI
 
 @MainActor
@@ -30,11 +29,9 @@ class ContactsStore: ObservableObject {
         CNContactBirthdayKey as CNKeyDescriptor,
         CNContactNonGregorianBirthdayKey as CNKeyDescriptor,
         CNContactDatesKey as CNKeyDescriptor,
-        CNContactNoteKey as CNKeyDescriptor,
         CNContactImageDataKey as CNKeyDescriptor,
         CNContactThumbnailImageDataKey as CNKeyDescriptor,
         CNContactRelationsKey as CNKeyDescriptor,
-        CNContactViewController.descriptorForRequiredKeys()
     ]
 
     func requestAccess() async {

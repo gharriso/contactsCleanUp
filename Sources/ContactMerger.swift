@@ -46,10 +46,6 @@ enum ContactMerger {
         merged.birthday = contacts.first(where: { $0.birthday != nil })?.birthday
         merged.nonGregorianBirthday = contacts.first(where: { $0.nonGregorianBirthday != nil })?.nonGregorianBirthday
 
-        // Note: concatenate unique notes
-        let notes = contacts.map(\.note).filter { !$0.isEmpty }
-        merged.note = Array(OrderedSet(notes)).joined(separator: "\n")
-
         // --- Phone numbers: deduplicate ---
         let allPhones = contacts.flatMap(\.phoneNumbers)
         let uniquePhones = deduplicatePhones(allPhones)
